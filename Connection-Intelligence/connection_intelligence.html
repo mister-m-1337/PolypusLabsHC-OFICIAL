@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Polypus Labs | Connection Intelligence</title>
+<style>
+* { box-sizing: border-box; }
+body { background: #080d18; color: #dce7ff; font-family: monospace; max-width: 900px; margin: 45px auto; padding: 20px; }
+h1 { color: #a78bfa; }
+.panel { background: #101827; border: 1px solid #263450; padding: 20px; border-radius: 8px; margin-bottom: 18px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+button { background: #6842d8; color: white; border: none; padding: 12px 18px; border-radius: 5px; cursor: pointer; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+select { background: #182235; color: white; padding: 10px; max-width: 100%; }
+:focus-visible { outline: 3px solid #a78bfa; outline-offset: 3px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; color: #9de5b5; }
+small { line-height: 1.6; }
+</style>
+</head>
+<body>
+<h1>POLYPUS LABS</h1>
+<h2>Connection Intelligence — POC v0.1</h2>
+<div class="panel">
+<p>Ambiente experimental de análise de metadados. Os dados permanecem neste navegador, sem transmissão externa ou armazenamento persistente pela ferramenta.</p>
+<p>A análise lê user agent, idioma, fuso horário, resolução da tela e timestamp UTC. IP, ASN, provedor e geolocalização são fictícios.</p>
+<label><input type="checkbox" id="consent"> Autorizo a leitura das informações básicas deste navegador para o teste local.</label>
+</div>
+<div class="panel controls">
+<label for="scenario">Cenário experimental:</label>
+<select id="scenario">
+<option value="direct">Conexão convencional</option>
+<option value="vpn">Conexão VPN simulada</option>
+<option value="mobile">Rede móvel simulada</option>
+<option value="crawler">Crawler simulado</option>
+</select>
+<button id="collect" disabled>Iniciar análise</button>
+<button id="export" disabled>Exportar JSON</button>
+</div>
+<div class="panel"><pre id="output" role="status" aria-live="polite">Aguardando autorização.</pre></div>
+<div class="panel"><small>IPs reservados para documentação; cenários e confiança de atribuição meramente ilustrativos. Não detecta VPN, CGNAT ou crawlers reais, nem identifica ou rastreia dispositivos de terceiros. Informações declaradas pelo navegador podem ser alteradas. Revogar limpa o relatório em memória; arquivos JSON já exportados permanecem sob seu controle.</small></div>
+<script>
+'use strict';
+const scenarios = Object.freeze({
+    direct: { ip: '192.0.2.10', asn: 64496, network: 'Laboratory ISP', connection: 'Direct', attribution_confidence: 'Medium' },
+    vpn: { ip: '198.51.100.20', asn: 64497, network: 'Laboratory VPN', connection: 'VPN', attribution_confidence: 'Low' },
+    mobile: { ip: '203.0.113.30', asn: 64498, network: 'Laboratory Mobile', connection: 'CGNAT', attribution_confidence: 'Low' },
+    crawler: { ip: '192.0.2.40', asn: 64499, network: 'Laboratory Crawler', connection: 'Automated preview', attribution_confidence: 'None' }
+});
+const consent = document.getElementById('consent');
+const collect = document.getElementById('collect');
+const exportButton = document.getElementById('export');
+const output = document.getElementById('output');
+const scenarioSelect = document.getElementById('scenario');
+let report = null;
+function clearReport(message) {
+    report = null;
+    exportButton.disabled = true;
+    output.textContent = message;
+}
+consent.addEventListener('change', () => {
+    collect.disabled = !consent.checked;
+    if (!consent.checked) clearReport('Autorização revogada.');
+});
+scenarioSelect.addEventListener('change', () => clearReport(consent.checked ? 'Cenário alterado. Inicie uma nova análise.' : 'Aguardando autorização.'));
+collect.addEventListener('click', () => {
+    if (!consent.checked) return;
+    const scenario = scenarioSelect.value;
+    if (!Object.prototype.hasOwnProperty.call(scenarios, scenario)) {
+        clearReport('Cenário inválido.');
+        return;
+    }
+    report = {
+        project: 'Polypus Labs Connection Intelligence', version: '0.1.0',
+        timestamp: new Date().toISOString(), consent: true,
+        browser_metadata: {
+            user_agent: navigator.userAgent, language: navigator.language,
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            screen_width: screen.width, screen_height: screen.height
+        },
+        simulated_network: {
+            scenario, ...scenarios[scenario],
+            geolocation: { country: 'País fictício', city: 'Cidade de laboratório', latitude: null, longitude: null, simulated: true },
+            simulated: true
+        },
+        security: { remote_transmission: false, real_ip_collection: false, location_tracking: false }
+    };
+    output.textContent = JSON.stringify(report, null, 4);
+    exportButton.disabled = false;
+});
+exportButton.addEventListener('click', () => {
+    if (!report || !consent.checked) return;
+    const blob = new Blob([JSON.stringify(report, null, 4)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'connection_evidence.json';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+window.addEventListener('pagehide', () => {
+    consent.checked = false;
+    collect.disabled = true;
+    clearReport('Aguardando autorização.');
+});
+</script>
+</body>
+</html>
