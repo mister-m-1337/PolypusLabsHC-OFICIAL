@@ -14,4 +14,4 @@ As notas distinguem resultados confirmados de hipóteses e não representam uma 
 
 ## Projetos
 
-- [Connection Intelligence](Connection-Intelligence/README.md): estrutura inicial do projeto.
+- [Connection Intelligence](Connection-Intelligence/README.md): diagnóstico consentido com coleta real e POC offline.

@@ -1,4 +1,10 @@
-# Polypus Labs — Connection Intelligence POC v0.1
+# Polypus Labs — Connection Intelligence
+
+## Coleta real — v0.2.1
+
+A versão com servidor, painel autenticado, sessões consentidas, IP real observado e consulta opcional de ASN/provedor/geolocalização está em **[pfi-lab](pfi-lab/README.md)**. Execute `python3 pfi-lab/app.py` e acesse http://127.0.0.1:8765. Não foi publicada na Internet; instruções e limites de implantação estão no README da versão real.
+
+## POC offline preservada — v0.1
 
 Abra [connection_intelligence.html](connection_intelligence.html) após baixar o arquivo. Funciona diretamente no navegador, inclusive offline, sem instalação ou dependências de execução. O link do GitHub mostra o código; baixe o HTML para executar.
 

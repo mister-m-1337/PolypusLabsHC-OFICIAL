@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polypus Labs — Connection Intelligence</title>
+<link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+</head>
+<body><main>
+<header><span class="brand">POLYPUS LABS</span><span class="tag">COLETA CONSENTIDA · v0.2.1</span></header>
+<section id="admin" hidden>
+<h1>Connection Intelligence</h1><p>Sessões de diagnóstico de conexão com participação explícita. Sem coleta passiva de evidências.</p>
+<form id="login" class="panel"><label>Token do operador<input id="token" type="password" autocomplete="off" required></label><button>Entrar</button></form>
+<div id="operator" hidden>
+<button id="logout" class="secondary">Sair</button>
+<div class="metrics"><article><small>Sessões</small><strong id="total">0</strong></article><article><small>Concluídas</small><strong id="completed">0</strong></article><article><small>Pendentes</small><strong id="pending">0</strong></article></div>
+<section class="panel"><h2>Nova sessão</h2><form id="create">
+<label>Validade (minutos)<input id="ttl" type="number" min="1" max="60" value="15" required></label><button>Criar sessão</button></form>
+<div id="generated" hidden><p>Link de diagnóstico (permite consultar e revogar esta sessão):</p><input id="link" readonly aria-label="Link da sessão"><a id="open" target="_blank" rel="noopener">Abrir teste</a></div></section>
+<section class="panel"><div class="line"><h2>Histórico de sessões</h2><button id="refresh" class="secondary">Atualizar</button><button id="export" class="secondary">Exportar JSON</button></div><div id="history"></div></section>
+</div></section>
+<section id="participant" hidden><h1>Diagnóstico da sua conexão</h1>
+<p>Ao iniciar, o servidor armazena o IP observado na sua conexão, timestamp UTC e informações declaradas pelo navegador: user agent, idioma, fuso horário e resolução da tela. O operador poderá consultar e exportar esses dados. O simples acesso já expõe seu IP ao servidor e à infraestrutura de rede, mas não grava uma evidência nesta aplicação.</p>
+<p>Retenção no banco ativo: 24 horas após criar a sessão, com exclusão no próximo acesso ao serviço. A revogação remove a evidência do banco ativo; não apaga exportações, backups ou dados já enviados ao provedor externo.</p>
+<div class="panel"><h2>Coleta real</h2><p id="test-description"></p>
+<label class="check"><input type="checkbox" id="consent"> Autorizo a coleta e o armazenamento descritos para diagnóstico da minha conexão.</label>
+<label class="check"><input type="checkbox" id="external" disabled> Opcional: autorizo enviar meu IP ao serviço externo ipwho.is para consultar ASN, provedor e localização aproximada. Esse serviço tem suas próprias regras de tratamento de dados.</label>
+<p id="lookup-state"></p><p><a href="https://ipwhois.io/privacy" target="_blank" rel="noopener noreferrer">Privacidade do provedor</a></p>
+<button id="complete" disabled>Iniciar coleta real</button>
+<button id="revoke" class="secondary">Revogar e apagar evidência</button>
+<button id="participant-export" disabled>Exportar meu JSON</button>
+<pre id="evidence"></pre></div></section>
+<p id="status" role="status" aria-live="polite"></p><footer>IP não identifica uma pessoa. Localização por IP é aproximada. VPN, CGNAT e crawlers não são classificados nesta versão.</footer></main></body></html>
