@@ -11,3 +11,7 @@ Notas técnicas anonimizadas com foco em evidências, impacto e correção.
 | [Listagem de diretório sem autenticação](achados/listagem-de-diretorio-sem-autenticacao.md) | Confirmado em coleta histórica | Média, preliminar |
 
 As notas distinguem resultados confirmados de hipóteses e não representam uma avaliação do estado atual dos ambientes de origem.
+
+## Projetos
+
+- [Connection Intelligence](Connection-Intelligence/README.md): estrutura inicial do projeto.
